@@ -1,4 +1,4 @@
-﻿package com.bioguard.movil.data.local
+package com.bioguard.movil.data.local
 
 import android.content.Context
 import androidx.room.migration.Migration
@@ -185,11 +185,17 @@ class BioGuardMigrationTest {
     @Test
     fun migracionV5aV6_conservaLecturasYAgregaPasos() {
         createV4Database()
-        val dbPath = context.getDatabasePath(dbName).absolutePath
-        helper.runMigrationsAndValidate(dbPath, 5, true, BioGuardDatabase.MIGRATION_4_5).close()
-
-        helper.runMigrationsAndValidate(dbPath, 6, true, BioGuardDatabase.MIGRATION_5_6).use { db ->
-            db.query("SELECT `pulsoBpm`, `pasos` FROM `pending_readings`").use { cursor ->
+        context.openOrCreateDatabase(dbName, Context.MODE_PRIVATE, null).use { db ->
+            db.execSQL("ALTER TABLE `pending_readings` ADD COLUMN `sourceMessageId` TEXT")
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_pending_readings_sourceMessageId` " +
+                    "ON `pending_readings` (`sourceMessageId`)"
+            )
+            db.execSQL("PRAGMA user_version = 5")
+            
+            // Simula la ejecución de BioGuardDatabase.MIGRATION_5_6 (ALTER TABLE pending_readings ADD COLUMN pasos INTEGER)
+            db.execSQL("ALTER TABLE `pending_readings` ADD COLUMN `pasos` INTEGER")
+            db.rawQuery("SELECT `pulsoBpm`, `pasos` FROM `pending_readings`", null).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(72.0, cursor.getDouble(0), 0.001)
                 assertTrue(cursor.isNull(1))

@@ -87,13 +87,13 @@ class UserPreferences(private val context: Context) {
     val deviceNodeId: Flow<String?> = context.dataStore.data.map { it[Keys.DEVICE_NODE_ID] }
     val isDeviceConnected: Flow<Boolean> = context.dataStore.data.map { it[Keys.IS_DEVICE_CONNECTED] ?: false }
 
-    val patientBirthDate: Flow<String?> = context.dataStore.data.map { it[Keys.PATIENT_BIRTH_DATE] }
-    val patientSex: Flow<String?> = context.dataStore.data.map { it[Keys.PATIENT_SEX] }
-    val patientWeight: Flow<String?> = context.dataStore.data.map { it[Keys.PATIENT_WEIGHT] }
-    val patientHeight: Flow<String?> = context.dataStore.data.map { it[Keys.PATIENT_HEIGHT] }
+    val patientBirthDate: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.PATIENT_BIRTH_DATE]) }
+    val patientSex: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.PATIENT_SEX]) }
+    val patientWeight: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.PATIENT_WEIGHT]) }
+    val patientHeight: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.PATIENT_HEIGHT]) }
     val patientIsDiabetic: Flow<Boolean> = context.dataStore.data.map { it[Keys.PATIENT_IS_DIABETIC] ?: false }
     val patientFamilyDiabetes: Flow<Boolean> = context.dataStore.data.map { it[Keys.PATIENT_FAMILY_DIABETES] ?: false }
-    val patientActivityLevel: Flow<String?> = context.dataStore.data.map { it[Keys.PATIENT_ACTIVITY_LEVEL] }
+    val patientActivityLevel: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.PATIENT_ACTIVITY_LEVEL]) }
 
     suspend fun savePatientBiometrics(
         birthDate: String,
@@ -105,13 +105,13 @@ class UserPreferences(private val context: Context) {
         activityLevel: String
     ) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.PATIENT_BIRTH_DATE] = birthDate
-            prefs[Keys.PATIENT_SEX] = sex
-            prefs[Keys.PATIENT_WEIGHT] = weight
-            prefs[Keys.PATIENT_HEIGHT] = height
+            prefs[Keys.PATIENT_BIRTH_DATE] = com.bioguard.movil.util.SecurityUtils.encryptPii(birthDate) ?: birthDate
+            prefs[Keys.PATIENT_SEX] = com.bioguard.movil.util.SecurityUtils.encryptPii(sex) ?: sex
+            prefs[Keys.PATIENT_WEIGHT] = com.bioguard.movil.util.SecurityUtils.encryptPii(weight) ?: weight
+            prefs[Keys.PATIENT_HEIGHT] = com.bioguard.movil.util.SecurityUtils.encryptPii(height) ?: height
             prefs[Keys.PATIENT_IS_DIABETIC] = isDiabetic
             prefs[Keys.PATIENT_FAMILY_DIABETES] = familyDiabetes
-            prefs[Keys.PATIENT_ACTIVITY_LEVEL] = activityLevel
+            prefs[Keys.PATIENT_ACTIVITY_LEVEL] = com.bioguard.movil.util.SecurityUtils.encryptPii(activityLevel) ?: activityLevel
         }
     }
 

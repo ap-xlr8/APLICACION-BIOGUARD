@@ -87,7 +87,7 @@ object RetrofitClient {
         val sanitized = message
             .replace(Regex("(?i)(Authorization:\\s*Bearer\\s+)[^\\s\"]+"), "$1***")
             .replace(
-                Regex("(?i)(\"[^\"]*password[^\"]*\"\\s*:\\s*\\\")[^\"]*(\")"),
+                Regex("(?i)(\"[^\"]*(?:password|token|refreshToken|accessToken|secret|otp|code)[^\"]*\"\\s*:\\s*\\\")[^\"]*(\")"),
                 "$1***$2"
             )
         android.util.Log.d("BioGuardAPI", sanitized)
@@ -99,10 +99,21 @@ object RetrofitClient {
         }
     }
 
+    private val certificatePinner = okhttp3.CertificatePinner.Builder()
+        // Certificados del servidor (DigitalOcean App Platform / actual)
+        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/uuKzISd/FcyjVL3SJqZuUhdK1CAHK2A6pswUQQrED34=")
+        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=")
+        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=")
+        // Backup pins: CA raíz Let's Encrypt (ISRG Root X1) y R10/E5/E6 intermedios
+        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=")
+        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/hxqRlPTu1bMS/0DITB1SSu0vd4u/8l8TjPgfaAp63Vg=")
+        .build()
+
     private val refreshClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
+        .certificatePinner(certificatePinner)
         .build()
 
     private val authenticator = Authenticator { _, response ->
@@ -136,16 +147,6 @@ object RetrofitClient {
             }
         }
     }
-
-    private val certificatePinner = okhttp3.CertificatePinner.Builder()
-        // Certificados del servidor (DigitalOcean App Platform / actual)
-        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/uuKzISd/FcyjVL3SJqZuUhdK1CAHK2A6pswUQQrED34=")
-        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=")
-        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=")
-        // Backup pins: CA raíz Let's Encrypt (ISRG Root X1) y R10/E5/E6 intermedios
-        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=")
-        .add("bioguard-api-lkvnq.ondigitalocean.app", "sha256/hxqRlPTu1bMS/0DITB1SSu0vd4u/8l8TjPgfaAp63Vg=")
-        .build()
 
     private val okHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)

@@ -16,6 +16,7 @@ import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.nio.charset.StandardCharsets
 
@@ -35,6 +36,7 @@ class WearDataListenerService : WearableListenerService() {
 
     private val db by lazy { BioGuardDatabase.getInstance(applicationContext) }
     private val pendingDao by lazy { db.pendingDataDao() }
+    private val userPrefs by lazy { com.bioguard.movil.datastore.UserPreferences(applicationContext) }
 
     override fun onMessageReceived(event: MessageEvent) {
         super.onMessageReceived(event)
@@ -42,6 +44,12 @@ class WearDataListenerService : WearableListenerService() {
 
         serviceScope.launch {
             try {
+                val pairedNodeId = userPrefs.deviceNodeId.firstOrNull()
+                if (!pairedNodeId.isNullOrBlank() && event.sourceNodeId != pairedNodeId) {
+                    Log.w(TAG, "Mensaje ignorado: el nodo emisor '${event.sourceNodeId}' no coincide con el dispositivo emparejado '$pairedNodeId'")
+                    return@launch
+                }
+
                 val jsonString = String(event.data, StandardCharsets.UTF_8)
 
                 when (event.path) {
