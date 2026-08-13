@@ -75,3 +75,14 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+
+  mobsf-scan:
+    name: MobSF Mobile Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run mobsfscan
+        uses: MobSF/mobsfscan-action@a03e1e9c5f87b8f9e7fa668e146522c069b76c8c # v1.7.0
+        with:
+          args: '. --sarif --output results.sarif || true'
+

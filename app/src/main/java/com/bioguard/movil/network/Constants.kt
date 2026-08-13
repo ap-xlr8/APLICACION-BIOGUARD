@@ -1,5 +1,7 @@
-﻿package com.bioguard.movil.network
+package com.bioguard.movil.network
+
+import com.bioguard.movil.BuildConfig
 
 object Constants {
-    const val BASE_URL = "https://bioguard-api-lkvnq.ondigitalocean.app/"
+    val BASE_URL: String = BuildConfig.BASE_URL
 }

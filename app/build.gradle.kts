@@ -43,6 +43,9 @@ android {
         versionCode = releaseVersionCode
         versionName = releaseVersionName
 
+        val baseUrl = System.getenv("BIOGUARD_BASE_URL")?.takeIf { it.isNotBlank() }
+            ?: "https://bioguard-api-lkvnq.ondigitalocean.app/"
+        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
