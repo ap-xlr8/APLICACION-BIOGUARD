@@ -89,14 +89,18 @@ private fun analyzeImageProxy(
             .addOnSuccessListener { barcodes ->
                 if (barcodes.isNotEmpty() && isScanning.compareAndSet(true, false)) {
                     val value = barcodes.firstOrNull()?.rawValue
-                    android.util.Log.d("QrScanner", "QR detectado: ${value?.take(50)}...")
+                    if (com.bioguard.movil.BuildConfig.DEBUG) {
+                        android.util.Log.d("QrScanner", "QR detectado")
+                    }
                     if (value != null) {
                         onBarcodeDetected(value)
                     }
                 }
             }
             .addOnFailureListener { e ->
-                android.util.Log.e("QrScanner", "Error escaneando QR: ${e.message}")
+                if (com.bioguard.movil.BuildConfig.DEBUG) {
+                    android.util.Log.e("QrScanner", "Error escaneando QR: ${e.message}")
+                }
                 imageProxy.close()
             }
             .addOnCompleteListener {
@@ -147,7 +151,9 @@ fun WearableQrScannerScreen(
     QrScannerScreenContent(
         mode = QrScannerMode.WEARABLE_PAIRING,
         onCodeDetected = { raw ->
-            android.util.Log.d("QrScanner", "Raw QR: $raw")
+            if (com.bioguard.movil.BuildConfig.DEBUG) {
+                android.util.Log.d("QrScanner", "Wearable QR detectado")
+            }
             onQrDetected(raw)
         },
         isBusy = isProcessing,

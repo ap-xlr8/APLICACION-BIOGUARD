@@ -47,12 +47,18 @@ data class DispositivoScanItem(
 )
 
 private fun parseWearableQrPayload(raw: String): DispositivoScanItem? {
-    android.util.Log.d("DeviceVM", "Parsing QR payload: ${raw.take(80)}...")
+    if (com.bioguard.movil.BuildConfig.DEBUG) {
+        android.util.Log.d("DeviceVM", "Parsing QR payload...")
+    }
     val payload = WearablePairingQr.parse(raw) ?: run {
-        android.util.Log.w("DeviceVM", "QR payload parse failed")
+        if (com.bioguard.movil.BuildConfig.DEBUG) {
+            android.util.Log.w("DeviceVM", "QR payload parse failed")
+        }
         return null
     }
-    android.util.Log.d("DeviceVM", "QR parsed OK: name=${payload.name}, nodeId=${payload.nodeId}")
+    if (com.bioguard.movil.BuildConfig.DEBUG) {
+        android.util.Log.d("DeviceVM", "QR parsed OK: name=${payload.name}")
+    }
     return DispositivoScanItem(
         id = payload.address,
         nombre = payload.name,

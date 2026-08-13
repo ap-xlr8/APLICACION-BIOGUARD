@@ -40,13 +40,15 @@ class WearDataListenerService : WearableListenerService() {
 
     override fun onMessageReceived(event: MessageEvent) {
         super.onMessageReceived(event)
-        Log.d(TAG, "Mensaje recibido del reloj: path=${event.path}")
+        if (com.bioguard.movil.BuildConfig.DEBUG) {
+            Log.d(TAG, "Mensaje recibido del reloj: path=${event.path}")
+        }
 
         serviceScope.launch {
             try {
                 val pairedNodeId = userPrefs.deviceNodeId.firstOrNull()
                 if (!pairedNodeId.isNullOrBlank() && event.sourceNodeId != pairedNodeId) {
-                    Log.w(TAG, "Mensaje ignorado: el nodo emisor '${event.sourceNodeId}' no coincide con el dispositivo emparejado '$pairedNodeId'")
+                    Log.w(TAG, "Mensaje ignorado: nodo emisor no coincide con dispositivo emparejado")
                     return@launch
                 }
 
@@ -70,12 +72,16 @@ class WearDataListenerService : WearableListenerService() {
                             handleReading(jsonString, event.path)
                             sendAck(event.path, event.sourceNodeId)
                         } else {
-                            Log.w(TAG, "Path no manejado: ${event.path}")
+                            if (com.bioguard.movil.BuildConfig.DEBUG) {
+                                Log.w(TAG, "Path no manejado: ${event.path}")
+                            }
                         }
                     }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Error procesando mensaje del reloj: ${e.message}")
+                if (com.bioguard.movil.BuildConfig.DEBUG) {
+                    Log.e(TAG, "Error procesando mensaje del reloj: ${e.message}")
+                }
             }
         }
     }
@@ -83,7 +89,9 @@ class WearDataListenerService : WearableListenerService() {
     private suspend fun handleReading(json: String, path: String?) {
         val request = gson.fromJson(json, LecturaSensorRequest::class.java)
         if (request.pulsoBpm <= 0.0) {
-            Log.w(TAG, "Lectura rechazada: BPM inválido")
+            if (com.bioguard.movil.BuildConfig.DEBUG) {
+                Log.w(TAG, "Lectura rechazada: BPM inválido")
+            }
             return
         }
         val sourceId = request.sourceMessageId ?: System.currentTimeMillis().toString()
@@ -98,7 +106,9 @@ class WearDataListenerService : WearableListenerService() {
             timestamp = request.timestamp
         )
         pendingDao.insertReading(entity)
-        Log.d(TAG, "Lectura guardada en cola pendiente: BPM=${request.pulsoBpm}")
+        if (com.bioguard.movil.BuildConfig.DEBUG) {
+            Log.d(TAG, "Lectura guardada en cola pendiente")
+        }
     }
 
     private suspend fun handleEvent(json: String) {
@@ -109,7 +119,9 @@ class WearDataListenerService : WearableListenerService() {
             val descripcion: String
         )
         val dto = gson.fromJson(json, WatchEventDto::class.java)
-        Log.d(TAG, "Evento del reloj: ${dto.tipoEvento} - ${dto.descripcion}")
+        if (com.bioguard.movil.BuildConfig.DEBUG) {
+            Log.d(TAG, "Evento del reloj procesado: ${dto.tipoEvento}")
+        }
     }
 
     private suspend fun handleAlert(json: String) {
@@ -119,12 +131,16 @@ class WearDataListenerService : WearableListenerService() {
             val nivelRiesgo: String
         )
         val dto = gson.fromJson(json, WatchAlertDto::class.java)
-        Log.w(TAG, "ALERTA del reloj: ${dto.tipoAlerta} - ${dto.mensaje}")
+        if (com.bioguard.movil.BuildConfig.DEBUG) {
+            Log.w(TAG, "Alerta del reloj procesada: ${dto.tipoAlerta}")
+        }
     }
 
     private suspend fun handleHeartbeat(json: String) {
         val request = gson.fromJson(json, HeartbeatRequest::class.java)
-        Log.d(TAG, "Heartbeat del reloj: batería=${request.bateria}%, sensores=${request.sensoresActivos}")
+        if (com.bioguard.movil.BuildConfig.DEBUG) {
+            Log.d(TAG, "Heartbeat del reloj procesado")
+        }
     }
 
     private suspend fun sendAck(ackPath: String, sourceNodeId: String) {

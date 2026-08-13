@@ -54,10 +54,10 @@ class UserPreferences(private val context: Context) {
         val PATIENT_ACTIVITY_LEVEL = stringPreferencesKey("patient_activity_level")
     }
 
-    val userId: Flow<String?> = context.dataStore.data.map { it[Keys.USER_ID] }
-    val userName: Flow<String?> = context.dataStore.data.map { it[Keys.USER_NAME] }
-    val userRole: Flow<String?> = context.dataStore.data.map { it[Keys.USER_ROLE] }
-    val patientId: Flow<String?> = context.dataStore.data.map { it[Keys.PATIENT_ID] }
+    val userId: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.USER_ID]) }
+    val userName: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.USER_NAME]) }
+    val userRole: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.USER_ROLE]) }
+    val patientId: Flow<String?> = context.dataStore.data.map { com.bioguard.movil.util.SecurityUtils.decryptPii(it[Keys.PATIENT_ID]) }
     val accessPermissions: Flow<Set<String>> = context.dataStore.data.map { prefs ->
         prefs[Keys.ACCESS_PERMISSIONS]
             ?.split(',')
@@ -105,21 +105,21 @@ class UserPreferences(private val context: Context) {
         activityLevel: String
     ) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.PATIENT_BIRTH_DATE] = com.bioguard.movil.util.SecurityUtils.encryptPii(birthDate) ?: birthDate
-            prefs[Keys.PATIENT_SEX] = com.bioguard.movil.util.SecurityUtils.encryptPii(sex) ?: sex
-            prefs[Keys.PATIENT_WEIGHT] = com.bioguard.movil.util.SecurityUtils.encryptPii(weight) ?: weight
-            prefs[Keys.PATIENT_HEIGHT] = com.bioguard.movil.util.SecurityUtils.encryptPii(height) ?: height
+            com.bioguard.movil.util.SecurityUtils.encryptPii(birthDate)?.let { prefs[Keys.PATIENT_BIRTH_DATE] = it }
+            com.bioguard.movil.util.SecurityUtils.encryptPii(sex)?.let { prefs[Keys.PATIENT_SEX] = it }
+            com.bioguard.movil.util.SecurityUtils.encryptPii(weight)?.let { prefs[Keys.PATIENT_WEIGHT] = it }
+            com.bioguard.movil.util.SecurityUtils.encryptPii(height)?.let { prefs[Keys.PATIENT_HEIGHT] = it }
             prefs[Keys.PATIENT_IS_DIABETIC] = isDiabetic
             prefs[Keys.PATIENT_FAMILY_DIABETES] = familyDiabetes
-            prefs[Keys.PATIENT_ACTIVITY_LEVEL] = com.bioguard.movil.util.SecurityUtils.encryptPii(activityLevel) ?: activityLevel
+            com.bioguard.movil.util.SecurityUtils.encryptPii(activityLevel)?.let { prefs[Keys.PATIENT_ACTIVITY_LEVEL] = it }
         }
     }
 
     suspend fun saveUserData(userId: String, userName: String, userRole: String) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.USER_ID] = userId
-            prefs[Keys.USER_NAME] = userName
-            prefs[Keys.USER_ROLE] = userRole
+            com.bioguard.movil.util.SecurityUtils.encryptPii(userId)?.let { prefs[Keys.USER_ID] = it }
+            com.bioguard.movil.util.SecurityUtils.encryptPii(userName)?.let { prefs[Keys.USER_NAME] = it }
+            com.bioguard.movil.util.SecurityUtils.encryptPii(userRole)?.let { prefs[Keys.USER_ROLE] = it }
         }
     }
 
@@ -132,7 +132,7 @@ class UserPreferences(private val context: Context) {
 
     suspend fun savePatientId(patientId: String) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.PATIENT_ID] = patientId
+            com.bioguard.movil.util.SecurityUtils.encryptPii(patientId)?.let { prefs[Keys.PATIENT_ID] = it }
         }
     }
 
@@ -144,7 +144,7 @@ class UserPreferences(private val context: Context) {
     ) {
         context.dataStore.edit { prefs ->
             if (patientId.isNullOrBlank()) prefs.remove(Keys.PATIENT_ID)
-            else prefs[Keys.PATIENT_ID] = patientId
+            else com.bioguard.movil.util.SecurityUtils.encryptPii(patientId)?.let { prefs[Keys.PATIENT_ID] = it }
             if (caregiverAccessLevel.isNullOrBlank()) prefs.remove(Keys.CAREGIVER_ACCESS_LEVEL)
             else prefs[Keys.CAREGIVER_ACCESS_LEVEL] = caregiverAccessLevel
             if (planName.isNullOrBlank()) prefs.remove(Keys.PLAN_NAME)
